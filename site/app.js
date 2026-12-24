@@ -84,6 +84,7 @@ function render() {
   $("rows").replaceChildren(...found.slice(0, state.shown).map((x) => row(x)));
   $("more").hidden = found.length <= state.shown;
   const browsing = !state.q && !state.cat && !state.only && !state.flag.size;
+  $("today").hidden = !browsing || !$("today-list").children.length;
   $("limited").hidden = !browsing || !$("limited-list").children.length;
   $("picks").hidden = !browsing || !$("pick-list").children.length;
   $("all-title").textContent = browsing ? "全品" : "探した結果";
@@ -129,6 +130,20 @@ async function start() {
 
   const at = new Date(catalog.updated);
   $("edition").textContent = `${at.getMonth() + 1}月${at.getDate()}日号　世界の無料品 ${yen.format(state.items.length)}点`;
+  const age = Math.floor((Date.now() - at) / 864e5);
+  if (age >= 2) $("edition").append(el("strong", { textContent: `　更新が${age}日止まっています` }));
+
+  const byId = new Map(state.items.map((x) => [x.id, x]));
+  const { date = "", picks: chosen = [] } = catalog.today || {};
+  $("today-list").replaceChildren(...chosen.filter((p) => byId.has(p.id)).map((p) => {
+    const x = byId.get(p.id);
+    return el("li", {}, link(x), el("p", { textContent: p.why }), x.until ? deadline(x) : "", el("p", { className: "meta", textContent: x.cat }));
+  }));
+  if (date && date !== catalog.updated.slice(0, 10)) $("today-title").textContent = `${Number(date.slice(5, 7))}月${Number(date.slice(8))}日の目玉`;
+  const ai = catalog.ai || {};
+  $("ai").textContent = !ai.on ? "AIはまだ動いていません。鍵の入れ方はREADMEにあります。" : ai.error ? `AIが止まりました（${ai.error}）。次の更新でもう一度試します。`
+    : `AI: ${ai.models.join("、")}。今回${yen.format(ai.translated)}件を日本語にしました。残りは${yen.format(ai.left)}件です。`;
+
   const worth = (x) => Number((x.worth || "").replace(/[^\d.]/g, "")) || 0;
   $("limited-list").replaceChildren(...state.items.filter((x) => x.cat === "期間限定" && worth(x) && (!x.until || daysLeft(x.until) >= 0))
     .sort((a, b) => Boolean(b.until) - Boolean(a.until) || worth(b) - worth(a)).slice(0, 8).map((x) => el("li", { className: "tag" }, link(x), deadline(x),

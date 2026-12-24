@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>0円チラシ</title>
-<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -26,6 +25,11 @@
 
 <main>
   <dialog id="prize"><p>当たり</p><div id="prize-body"></div><div class="prize-actions"><button type="button" id="again">もう1回引く</button><button type="button" id="close">閉じる</button></div></dialog>
+
+  <section id="today" hidden>
+    <h2 id="today-title">今日の目玉</h2>
+    <ul class="today" id="today-list"></ul>
+  </section>
 
   <section id="limited" hidden>
     <h2>期間限定</h2>
@@ -49,7 +53,7 @@
 </main>
 <footer>
   <p>条件は変わることがあります。登録やカード入力の前に、公式ページで確かめてください。</p>
-  <details><summary>仕入れ先と読み込み状況</summary><ul id="sources"></ul></details>
+  <details><summary>仕入れ先と読み込み状況</summary><p id="ai"></p><ul id="sources"></ul></details>
 </footer>
 <script src="app.js" type="module"></script>
 </body>
