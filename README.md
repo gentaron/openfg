@@ -1,6 +1,6 @@
 # 0円チラシ
 
-世界の「無料で使えるもの」を毎日集めて、日本語で探せるようにする自分専用のサイトです。
+世界の「無料で使えるもの」を毎日集めて、日本語で探せるようにするサイトです。だれでも見られます: <https://openfg-muryo.netlify.app/>
 
 ## しくみ
 
@@ -17,7 +17,7 @@
 | `collect/ai.py` | AI の仕事。モデルの名前と1日の上限も、ここにある |
 | `collect/picks.json` | 手で選んだ定番 |
 | `site/` | 画面 |
-| `netlify/edge-functions/gate.js` | 合言葉の確認。合言葉は Netlify の環境変数 `SITE_KEY` |
+| `netlify.toml` | 配信の設定 |
 
 ## AI の鍵の設定
 
