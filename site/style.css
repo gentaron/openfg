@@ -34,6 +34,11 @@ main > * { min-width: 0; }
 .until { font-weight: 700; font-size: .92rem; margin: 0; }
 .until.soon { color: var(--red); }
 
+.today { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0 2rem; border-top: 4px solid var(--red); }
+.today li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.today a { font-size: 1.25rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.today p { margin: .3rem 0 0; }
+
 .picks { columns: 3 19rem; column-gap: 2rem; }
 .picks section { break-inside: avoid; margin-bottom: 1.5rem; }
 .picks h3 { margin: 0 0 .3rem; font-size: 1.05rem; border-bottom: 3px solid var(--ink); }

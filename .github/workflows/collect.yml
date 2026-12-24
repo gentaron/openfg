@@ -32,8 +32,10 @@ jobs:
           if git fetch --depth=1 origin data; then git show FETCH_HEAD:catalog.json > "$RUNNER_TEMP/previous.json"; fi
       - name: 集める
         env:
-          # 鍵があれば説明文を少しずつ日本語にする。なければ原文のまま載せる
+          # AIの鍵はどちらか1つあればよい。なければ、集めたものを原文のまま載せる
           GROQ_API_KEY: ${{ github.event_name != 'pull_request' && secrets.GROQ_API_KEY || '' }}
+          GEMINI_API_KEY: ${{ github.event_name != 'pull_request' && secrets.GEMINI_API_KEY || '' }}
+          GITHUB_TOKEN: ${{ github.token }} # 新しいリポジトリの検索だけに使う
         run: |
           mkdir "$RUNNER_TEMP/data"
           python3 collect/collect.py "$RUNNER_TEMP/data/catalog.json" --previous "$RUNNER_TEMP/previous.json"

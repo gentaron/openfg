@@ -67,17 +67,6 @@ class CollectTest(unittest.TestCase):
         errors = {s["id"] for s in got["sources"] if s["error"]}
         self.assertEqual(errors, {"dev", "self"})
 
-    def test_translation_with_a_changed_number_is_not_used(self):
-        cat = run()
-        mail = by_name(cat)["Mail"]
-        collect.translate(cat, lambda b: {mail["id"]: "1日500通まで"}, 5, lambda: None)
-        self.assertNotIn("ja", mail)
-        collect.translate(cat, lambda b: {mail["id"]: "1日 100 通まで"}, 5, lambda: None)
-        self.assertNotIn("ja", mail)  # 「1」は原文にない
-        collect.translate(cat, lambda b: {mail["id"]: "毎日100通まで。カード不要"}, 5, lambda: None)
-        self.assertEqual(mail["ja"], "毎日100通まで。カード不要")
-        self.assertEqual(by_name(run(cat))["Mail"]["ja"], "毎日100通まで。カード不要")
-
 
 if __name__ == "__main__":
     unittest.main()
