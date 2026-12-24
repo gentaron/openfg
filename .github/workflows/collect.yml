@@ -1,0 +1,49 @@
+name: collect
+
+# 毎日 05:47（マレーシア時間）に無料品を集め直し、data ブランチの catalog.json を入れ替える
+on:
+  schedule:
+    - cron: '47 21 * * *'
+  push:
+    branches: [main]
+    paths: ['collect/**', '.github/workflows/collect.yml']
+  pull_request: # 集めて数えるだけ。保存はしない
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-${{ github.head_ref || 'main' }}
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # data ブランチの更新だけに使う
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s collect
+      - name: 前回の結果を読む
+        run: |
+          if git fetch --depth=1 origin data; then git show FETCH_HEAD:catalog.json > "$RUNNER_TEMP/previous.json"; fi
+      - name: 集める
+        env:
+          # 鍵があれば説明文を少しずつ日本語にする。なければ原文のまま載せる
+          GROQ_API_KEY: ${{ github.event_name != 'pull_request' && secrets.GROQ_API_KEY || '' }}
+        run: |
+          mkdir "$RUNNER_TEMP/data"
+          python3 collect/collect.py "$RUNNER_TEMP/data/catalog.json" --previous "$RUNNER_TEMP/previous.json"
+      - name: data ブランチを入れ替える
+        if: github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/data"
+          git init -q -b data
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "data: $(date -u +%F)"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data

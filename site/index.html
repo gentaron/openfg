@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>0円チラシ</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="flyer">
+  <div class="flyer-in">
+    <div class="title">
+      <h1>0円チラシ</h1>
+      <p id="edition">世界の無料品を読み込んでいます</p>
+    </div>
+    <form class="search" role="search">
+      <label for="q">何をタダで済ませたい？</label>
+      <input id="q" type="search" placeholder="天気、フォント、メール、ゲーム…" autocomplete="off">
+    </form>
+    <button class="draw" id="draw" type="button"><b>福引</b><span>1つ引く</span></button>
+  </div>
+</header>
+
+<main>
+  <dialog id="prize"><p>当たり</p><div id="prize-body"></div><div class="prize-actions"><button type="button" id="again">もう1回引く</button><button type="button" id="close">閉じる</button></div></dialog>
+
+  <section id="limited" hidden>
+    <h2>期間限定</h2>
+    <ul class="tags" id="limited-list"></ul>
+    <button type="button" class="more" id="limited-more">期間限定をすべて見る</button>
+  </section>
+
+  <section id="picks" hidden>
+    <h2>まずはこの定番</h2>
+    <div id="pick-list" class="picks"></div>
+  </section>
+
+  <section id="all">
+    <h2 id="all-title">全品</h2>
+    <div class="filters" id="cats" role="group" aria-label="売り場"></div>
+    <div class="filters small" id="flags" role="group" aria-label="条件"></div>
+    <p id="count" role="status"></p>
+    <ul class="rows" id="rows"></ul>
+    <button type="button" class="more" id="more" hidden>続きを見る</button>
+  </section>
+</main>
+<footer>
+  <p>条件は変わることがあります。登録やカード入力の前に、公式ページで確かめてください。</p>
+  <details><summary>仕入れ先と読み込み状況</summary><ul id="sources"></ul></details>
+</footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>
