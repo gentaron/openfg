@@ -74,10 +74,24 @@ class WorkTest(unittest.TestCase):
             ai.news(catalog, {}, Fake(answer), NOW, lambda now: found)
         self.assertEqual([(x["name"], x["first"], x["ja"]) for x in catalog["items"]], [("good", "2026-12-24", "100回まで使える道具")])
 
+    def test_news_is_capped_and_never_offers_shady_tools(self):
+        found = [thing("t%d" % i) for i in range(12)] + [thing("trawl", desc="Scraper that bypasses any captcha")]
+        asked = []
+
+        def greedy(rows):
+            asked.extend(r["name"] for r in rows)
+            return {"items": [{"id": r["id"], "cat": collect.DEV, "ja": "便利な道具"} for r in rows]}
+        catalog = {"items": [], "sources": []}
+        with mock.patch("builtins.print"):
+            ai.news(catalog, {}, Fake(greedy), NOW, lambda now: found)
+        self.assertEqual(len(catalog["items"]), ai.NEWS_PER_BATCH)
+        self.assertNotIn("trawl", asked)
+
     def test_news_survives_a_dead_source_and_expires(self):
         def down(now):
             raise OSError("down")
-        previous = {"items": [{**thing("recent"), "src": "news", "first": "2026-12-01"}, {**thing("old"), "src": "news", "first": "2026-10-01"}]}
+        previous = {"items": [{**thing("recent"), "src": "news", "rule": ai.NEWS_RULE, "first": "2026-12-01"}, {**thing("old"), "src": "news", "rule": ai.NEWS_RULE, "first": "2026-10-01"},
+                              {**thing("loose"), "src": "news", "first": "2026-12-20"}]}
         catalog = {"items": [], "sources": []}
         with mock.patch("builtins.print"):
             ai.news(catalog, previous, Fake(), NOW, down)
