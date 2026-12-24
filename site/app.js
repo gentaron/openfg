@@ -141,7 +141,7 @@ async function start() {
   }));
   if (date && date !== catalog.updated.slice(0, 10)) $("today-title").textContent = `${Number(date.slice(5, 7))}月${Number(date.slice(8))}日の目玉`;
   const ai = catalog.ai || {};
-  $("ai").textContent = !ai.on ? "AIはまだ動いていません。鍵の入れ方はREADMEにあります。" : ai.error ? `AIが止まりました（${ai.error}）。次の更新でもう一度試します。`
+  $("ai").textContent = !ai.on ? "今回はAIを使っていません。" : ai.error ? `AIが止まりました（${ai.error}）。次の更新でもう一度試します。`
     : `AI: ${ai.models.join("、")}。今回${yen.format(ai.translated)}件を日本語にしました。残りは${yen.format(ai.left)}件です。`;
 
   const worth = (x) => Number((x.worth || "").replace(/[^\d.]/g, "")) || 0;
