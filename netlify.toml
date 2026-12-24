@@ -1,0 +1,13 @@
+# 画面は site/ をそのまま配る。中身のデータは、毎日更新される data ブランチから読む（デプロイし直さなくてよい）
+[build]
+  publish = "site"
+
+[[redirects]]
+  from = "/catalog.json"
+  to = "https://raw.githubusercontent.com/gentaron/openfg/data/catalog.json"
+  status = 200
+
+[[redirects]]
+  from = "/picks.json"
+  to = "https://raw.githubusercontent.com/gentaron/openfg/main/collect/picks.json"
+  status = 200
