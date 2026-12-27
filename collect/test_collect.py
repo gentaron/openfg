@@ -67,6 +67,12 @@ class CollectTest(unittest.TestCase):
         errors = {s["id"] for s in got["sources"] if s["error"]}
         self.assertEqual(errors, {"dev", "self"})
 
+    def test_local_inference_engine_is_classified_as_ai_and_keeps_license(self):
+        src = "## Dev Tools\n * [TensorFold](https://github.com/ashhart/TensorFold) - LLM Inference Engine for Metal, CUDA and Vulkan. (Apache-2.0)\n"
+        got = by_name(run(dev=src))["TensorFold"]
+        self.assertEqual(got["cat"], collect.AI)
+        self.assertIn("Apache-2.0", got["desc"])
+
 
 if __name__ == "__main__":
     unittest.main()
