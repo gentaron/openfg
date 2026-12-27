@@ -38,6 +38,7 @@ SKIP_ALL = re.compile(r"paid|sponsor|donate", re.I)  # 小見出しの中まで�
 WORKISH = re.compile(r"collaboration|cms|management|forms|email|calendar|office|accounting|crm", re.I)
 ARTISH = re.compile(r"font|design|storage and media", re.I)
 AIISH = re.compile(r"generative ai|machine learning|\bai\b", re.I)
+LOCALISH = re.compile(r"\binference engine\b|\blocal server\b", re.I)
 STUDYISH = re.compile(r"education", re.I)
 FREE = re.compile(r"\bfree\b|open.?source|\bcc0\b|public domain|royalty", re.I)
 LINK = re.compile(r"\[(?P<name>[^\[\]]+)\]\((?P<url>https?://(?:[^()\s]|\([^()\s]*\))+)(?:\s+\"[^\"]*\")?\)")
@@ -90,9 +91,15 @@ def item(source, name, url, desc="", section="", cat=None, flags=(), **more):
             "flags": sorted(set(flags) | set(flags_of(desc))), **more}
 
 
-def category(source, section):
+def category(source, section, text=""):
     if source != "dev":
+        hay = section + " " + text
+        if LOCALISH.search(hay):
+            return AI
         return AI if source == "api" and AIISH.search(section) else None
+    hay = section + " " + text
+    if LOCALISH.search(hay):
+        return AI
     for rule, cat in ((AIISH, AI), (STUDYISH, STUDY), (ARTISH, ART), (WORKISH, WORK)):
         if rule.search(section):
             return cat
@@ -118,7 +125,8 @@ def parse_list(source, text):
         m = re.match(r"\s*[*+-]\s+(.*)", line)
         link = m and LINK.match(m[1])
         if link:
-            yield item(source, link["name"], link["url"], m[1][link.end():], title, category(source, title))
+            desc = m[1][link.end():]
+            yield item(source, link["name"], link["url"], desc, title, category(source, title, link["name"] + " " + desc))
 
 
 def parse_table(source, text):
@@ -127,7 +135,7 @@ def parse_table(source, text):
         link = len(cells) >= 2 and LINK.match(cells[0])
         # このリストには有料のものも混ざる。無料と書いてあるものだけを使う
         if link and FREE.search(cells[1] + " " + title):
-            yield item(source, link["name"], link["url"], cells[1], title)
+            yield item(source, link["name"], link["url"], cells[1], title, category(source, title, link["name"] + " " + cells[1]))
 
 
 def parse_apis(source, text):
@@ -135,7 +143,7 @@ def parse_apis(source, text):
         cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.lstrip().startswith("|") else []
         link = len(cells) >= 4 and LINK.match(cells[0])
         if link:
-            yield item(source, link["name"], link["url"], cells[1], title, category(source, title),
+            yield item(source, link["name"], link["url"], cells[1], title, category(source, title, link["name"] + " " + cells[1]),
                        ["noreg"] if cells[2].strip("` ").lower() == "no" else [])
 
 
@@ -148,7 +156,7 @@ def parse_llm(source, text):
             section = plain(head[2]) if len(head[1]) == 2 else section
             link = LINK.match(head[2]) if len(head[1]) == 3 and not SKIP.search(section) else None
         elif link and line.strip():
-            yield item(source, link["name"], link["url"], line, section)
+            yield item(source, link["name"], link["url"], line, section, category(source, section, link["name"] + " " + line))
             link = None
 
 
